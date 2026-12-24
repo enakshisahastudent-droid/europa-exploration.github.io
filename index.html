@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISSION EUROPA | The Expedition</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#030916;color:#edf7ff;line-height:1.6}
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+:root{--blue:#75d9ff;--panel:#10223a;--muted:#b6c9df}
+header{height:68px;background:#071426;border-bottom:1px solid #29425c;display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;z-index:10}
+.logo{font-size:19px;letter-spacing:3px;font-weight:bold;color:var(--blue)}
+.header-status{font-size:12px;color:#9eb8d2;letter-spacing:1px}
+.screen{display:none;min-height:calc(100vh - 68px);padding:65px 8%;animation:fade .6s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes stars{from{transform:translateX(0)}to{transform:translateX(-500px)}}
+@keyframes fly{0%{left:5%;transform:rotate(-8deg)}100%{left:72%;transform:rotate(5deg)}}
+@keyframes zoom{from{transform:scale(.5)}to{transform:scale(1.5)}}
+@keyframes descend{0%{transform:translateY(-90px)}100%{transform:translateY(90px)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 10px #65d5ff44}50%{box-shadow:0 0 35px #65d5ffaa}}
+@keyframes bubbles{from{background-position:0 0}to{background-position:0 -200px}}
+h1{font-size:clamp(42px,7vw,78px);line-height:1.05;margin:18px 0}
+h2{font-size:clamp(28px,4vw,43px);margin:12px 0}
+h3{color:var(--blue);margin-bottom:9px}
+p{color:var(--muted)}
+.eyebrow{color:var(--blue);letter-spacing:4px;font-size:12px;font-weight:bold}
+.lead{max-width:760px;margin:15px 0 28px}
+.btn{background:var(--blue);color:#04111e;border:0;border-radius:5px;padding:13px 22px;font-weight:bold;margin:8px 5px 8px 0}
+.btn:hover{background:#fff}
+.btn.outline{background:transparent;border:1px solid var(--blue);color:var(--blue)}
+.btn:disabled{opacity:.4}
+.panel{background:#10223a;border:1px solid #294968;border-radius:12px;padding:23px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px;margin:25px 0}
+.fact{background:#10223a;border:1px solid #294968;padding:22px;border-radius:10px}
+.fact .icon{font-size:34px}
+.fact h3{margin-top:10px}
+.fact p{font-size:14px}
+.hero{background:radial-gradient(circle at 80% 45%,#254e73,transparent 28%),linear-gradient(130deg,#030916,#102b49);position:relative;overflow:hidden}
+.hero:before,.travel-scene:before{content:"";position:absolute;inset:0;background-image:radial-gradient(white 1px,transparent 1px);background-size:75px 75px;opacity:.3;pointer-events:none}
+.hero-content{position:relative;z-index:1;max-width:750px;padding-top:65px}
+.hero h1 span{color:var(--blue)}
+.hero p{font-size:18px;max-width:620px}
+.moon{width:210px;height:210px;border-radius:50%;background:repeating-linear-gradient(40deg,transparent 0 17px,#547b98 18px 20px,transparent 22px 30px),radial-gradient(circle at 30% 25%,#e5f7ff,#8db8d4 48%,#375875 85%);box-shadow:0 0 65px #65caff55;position:absolute;right:12%;top:32%;animation:float 5s infinite}
+.travel-scene{height:390px;background:radial-gradient(circle at 85% 50%,#294f70,transparent 25%),#030916;border:1px solid #294968;border-radius:14px;position:relative;overflow:hidden;margin:25px 0}
+.travel-moon{position:absolute;right:8%;top:28%;width:170px;height:170px;border-radius:50%;background:repeating-linear-gradient(35deg,transparent 0 14px,#557d99 15px 17px,transparent 19px 25px),radial-gradient(circle at 30% 30%,#eafaff,#86b8d5 65%,#34506e);box-shadow:0 0 60px #67cfff77}
+.rocket{position:absolute;top:48%;left:5%;font-size:55px;z-index:2;animation:fly 7s ease-in-out forwards}
+.travel-caption{position:absolute;bottom:20px;left:20px;color:#a9dfff;letter-spacing:2px;font-size:12px}
+.layer-map{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:22px 0}
+.layer-step{background:#122943;border:1px solid #35516c;border-radius:7px;text-align:center;padding:12px 5px;font-size:12px;color:#a9c4dc}
+.layer-step.current{background:#155174;border:2px solid #83e1ff;color:white;box-shadow:0 0 20px #56caff55}
+.layer-step.done{background:#12443f;border-color:#54c9a5;color:#baffeb}
+.progress{height:8px;background:#233a52;border-radius:20px;overflow:hidden;margin:15px 0}
+.progress-fill{height:100%;background:var(--blue);width:0;transition:width .5s}
+.layer-scene{height:290px;border:1px solid #345876;border-radius:12px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;margin:20px 0;padding:20px}
+.layer-scene .scene-icon{font-size:75px;animation:float 3s infinite}
+.layer-scene.surface{background:linear-gradient(#173958 0%,#739bb4 60%,#e4f5ff 61%,#8bbbd4 100%)}
+.layer-scene.ice1{background:linear-gradient(#bce8f7,#73a8c7,#376b91)}
+.layer-scene.ice2{background:linear-gradient(#224f78,#102c50,#07182f)}
+.layer-scene.ocean{background:radial-gradient(ellipse at 50% 100%,#246d83,#07324e 60%,#03172d)}
+.layer-scene.floor{background:linear-gradient(#082a40,#103c4c 70%,#3b5660 71%,#1c2c3a)}
+.layer-scene p{color:white;max-width:650px}
+.robot{font-size:40px;animation:float 2.5s infinite}
+.question{background:#0b1b30;border:1px solid #34516d;padding:22px;border-radius:10px;margin-top:20px}
+.answer{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;background:#142c47;border:1px solid #385875;border-radius:7px;color:white}
+.answer:hover{border-color:var(--blue);background:#1b4262}
+.answer.correct{border-color:#50d7a4;background:#104638}
+.answer.wrong{border-color:#ff8b8b;background:#4a252d}
+.feedback{padding:13px;margin-top:12px;border-radius:7px;display:none}
+.feedback.good{display:block;background:#104638;color:#c4ffe6}
+.feedback.bad{display:block;background:#48242d;color:#ffd5d5}
+footer{padding:30px;text-align:center;background:#020711;color:#819ab4;font-size:12px}
+@media(max-width:700px){header{padding:0 4%}.header-status{display:none}.screen{padding:45px 6%}.moon{width:120px;height:120px;right:5%;top:15%;opacity:.6}.layer-map{grid-template-columns:1fr 1fr}.travel-scene{height:300px}.travel-moon{width:110px;height:110px}.rocket{font-size:40px}}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">✦ MISSION EUROPA</div>
+<div class="header-status" id="topStatus">EXPLORATION PROGRAM // 001</div>
+</header>
+
+<!-- PAGE 1: HOME -->
+
+<main>
+<section class="screen active hero" id="home">
+<div class="moon"></div>
+<div class="hero-content">
+<div class="eyebrow">DEEP SPACE EXPLORATION PROGRAM</div>
+<h1>THE MYSTERY<br>BEYOND THE <span>ICE.</span></h1>
+<p>
+A hidden ocean. An unexplored world. Your mission is to
+travel to Jupiter's moon Europa and investigate what lies
+beneath its frozen surface.
+</p>
+<button class="btn" onclick="showPage('learn')">BEGIN YOUR JOURNEY →</button>
+</div>
+</section>
+
+<!-- PAGE 2: LEARN -->
+
+<section class="screen" id="learn">
+<div class="eyebrow">PHASE 01 // MISSION BRIEFING</div>
+<h2>BEFORE YOU LEAVE EARTH...</h2>
+<p class="lead">
+Every explorer needs to understand the destination.
+Learn the basic facts before becoming the commander
+of this expedition.
+</p>
+
+<div class="grid">
+<div class="fact"><div class="icon">🪐</div><h3>Where is Europa?</h3><p>Europa is one of Jupiter's large moons. It travels around Jupiter in the outer solar system.</p></div>
+<div class="fact"><div class="icon">🧊</div><h3>A Frozen World</h3><p>Europa's surface is covered in water ice. Its surface has long cracks, ridges, and unusual patterns.</p></div>
+<div class="fact"><div class="icon">🌊</div><h3>A Hidden Ocean</h3><p>Scientists have strong evidence that a salty ocean exists beneath Europa's icy shell.</p></div>
+<div class="fact"><div class="icon">🔬</div><h3>Could Life Exist?</h3><p>Liquid water and chemical energy make Europa interesting to scientists searching for places that could support life. No life has been discovered there.</p></div>
+</div>
+
+<div class="panel">
+<h3>YOUR MISSION CHALLENGE</h3>
+<p>
+Europa's ocean is hidden under a thick layer of ice.
+A spacecraft cannot simply look through it. Your mission
+will use two proposed robotic explorers to investigate
+the ice and ocean.
+</p>
+<br>
+<p><strong style="color:#83dfff">CRYOBOT:</strong> A proposed robot designed to travel through ice.</p>
+<p><strong style="color:#83dfff">HYDROBOT:</strong> A proposed robot designed to explore underwater.</p>
+</div>
+
+<button class="btn" onclick="showPage('briefing')">I'M READY FOR THE MISSION →</button>
+</section>
+
+<!-- PAGE 3: MISSION BRIEFING -->
+
+<section class="screen" id="briefing">
+<div class="eyebrow">PHASE 02 // COMMAND CENTER</div>
+<h2>WELCOME, COMMANDER.</h2>
+<p class="lead">
+Your spacecraft is ready. Your robotic explorers are waiting.
+Review your mission objectives before launch.
+</p>
+
+<div class="grid">
+<div class="fact"><div class="icon">🚀</div><h3>Spacecraft</h3><p>Transport equipment and communicate with Earth.</p></div>
+<div class="fact"><div class="icon">🤖</div><h3>Cryobot</h3><p>Travel through the ice and record scientific measurements.</p></div>
+<div class="fact"><div class="icon">🌊</div><h3>Hydrobot</h3><p>Explore the possible ocean, map the surroundings, and collect samples.</p></div>
+</div>
+
+<div class="panel">
+<h3>MISSION OBJECTIVES</h3>
+<p>01 — Reach Europa safely.</p>
+<p>02 — Study the icy surface.</p>
+<p>03 — Descend through different ice layers.</p>
+<p>04 — Investigate the hidden ocean.</p>
+<p>05 — Analyze the ocean floor and transmit scientific data.</p>
+</div>
+
+<button class="btn" onclick="showPage('travel')">🚀 LAUNCH SPACECRAFT</button>
+</section>
+
+<!-- PAGE 4: TRAVEL THROUGH SPACE -->
+
+<section class="screen" id="travel">
+<div class="eyebrow">PHASE 03 // DEEP SPACE TRANSIT</div>
+<h2>DESTINATION: EUROPA</h2>
+<p class="lead">
+Your spacecraft has left Earth. Watch as it travels through
+space toward Jupiter's mysterious moon.
+</p>
+
+<div class="travel-scene">
+<div class="travel-moon"></div>
+<div class="rocket">🚀</div>
+<div class="travel-caption" id="travelCaption">SPACECRAFT DEPARTING EARTH...</div>
+</div>
+
+<div class="panel">
+<h3 id="travelTitle">SPACECRAFT IN TRANSIT</h3>
+<p id="travelText">The journey has begun. Your crew is monitoring the spacecraft systems.</p>
+<div class="progress"><div class="progress-fill" id="travelProgress"></div></div>
+<button class="btn" id="travelButton" onclick="advanceTravel()">CONTINUE JOURNEY →</button>
+</div>
+</section>
+
+<!-- PAGE 5: ARRIVAL -->
+
+<section class="screen" id="arrival">
+<div class="eyebrow">PHASE 04 // EUROPA ARRIVAL</div>
+<h2>WE HAVE REACHED EUROPA.</h2>
+<div class="layer-scene surface">
+<div class="scene-icon">🪐</div>
+<h3 style="color:white">EUROPA: DESTINATION REACHED</h3>
+<p>Your spacecraft is now near Europa. Its icy surface stretches beneath you.</p>
+</div>
+<div class="panel">
+<h3>LANDING PROCEDURE</h3>
+<p>Your team must choose a landing location before deploying the Cryobot.</p>
+<div id="landingChoices">
+<button class="answer" onclick="land('Fractured Ice Region')"><strong>Fractured Ice Region</strong><br>Study a location with visible surface cracks.</button>
+<button class="answer" onclick="land('Smoother Ice Region')"><strong>Smoother Ice Region</strong><br>Choose a relatively smooth area for the landing.</button>
+</div>
+<div class="feedback" id="landingFeedback"></div>
+<button class="btn" id="enterLayers" style="display:none" onclick="startLayers()">BEGIN SURFACE EXPLORATION →</button>
+</div>
+</section>
+
+<!-- PAGE 6: EXPLORATION LAYERS -->
+
+<section class="screen" id="explore">
+<div class="eyebrow">PHASE 05 // DESCENT AND DISCOVERY</div>
+<h2 id="layerHeading">EXPLORE EUROPA</h2>
+<p class="lead" id="layerIntro">Travel through Europa's different environments. Each zone contains a new challenge.</p>
+
+<div class="panel">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+<strong>DEPTH EXPLORATION MAP</strong>
+<strong style="color:#83dfff">DATA POINTS: <span id="score">0</span></strong>
+</div>
+<div class="layer-map">
+<div class="layer-step current" id="map0">01<br>SURFACE</div>
+<div class="layer-step" id="map1">02<br>UPPER ICE</div>
+<div class="layer-step" id="map2">03<br>DEEP ICE</div>
+<div class="layer-step" id="map3">04<br>OCEAN</div>
+<div class="layer-step" id="map4">05<br>SEAFLOOR</div>
+</div>
+<div class="progress"><div class="progress-fill" id="layerProgress"></div></div>
+</div>
+
+<div class="layer-scene surface" id="layerScene">
+<div class="scene-icon" id="layerIcon">🧊</div>
+<h2 id="layerName" style="color:white">EUROPA'S SURFACE</h2>
+<p id="layerVisualText">A frozen landscape covered in cracks and ridges.</p>
+</div>
+
+<div class="panel">
+<div class="eyebrow" id="layerNumber">ZONE 01</div>
+<h2 id="layerTitle">THE FROZEN SURFACE</h2>
+<p id="layerDescription">Your team has landed. Examine the surface before beginning the descent.</p>
+<br>
+<h3>YOUR ROBOT'S MISSION</h3>
+<p id="robotMission">The Cryobot is preparing to begin its exploration.</p>
+</div>
+
+<div class="question" id="questionBox">
+<div class="eyebrow">SCIENCE CHECKPOINT</div>
+<h3 id="questionText">Question appears here</h3>
+<div id="answerChoices"></div>
+<div class="feedback" id="answerFeedback"></div>
+<button class="btn" id="unlockButton" style="display:none" onclick="nextLayer()">ENTER NEXT LAYER →</button>
+</div>
+</section>
+
+<!-- PAGE 7: MISSION COMPLETE -->
+
+<section class="screen" id="complete">
+<div class="eyebrow">FINAL PHASE // MISSION REPORT</div>
+<h1 style="color:#83dfff">MISSION COMPLETE.</h1>
+<div class="layer-scene ocean">
+<div class="scene-icon">🏆</div>
+<h2 style="color:white">EXPLORATION SUCCESSFUL</h2>
+<p>Your robotic expedition has completed all five exploration zones.</p>
+</div>
+<div class="panel">
+<h2>COMMANDER'S FINAL REPORT</h2>
+<p>You explored Europa's surface, traveled through its icy shell, entered the simulated hidden ocean, and investigated the ocean floor.</p>
+<br>
+<h3>YOUR RESEARCH POINTS</h3>
+<h1><span id="finalScore">0</span></h1>
+<p>Research points collected during the expedition.</p>
+<br>
+<h3>WHAT DID YOU ACCOMPLISH?</h3>
+<p>✓ Reached Europa</p>
+<p>✓ Explored the icy surface</p>
+<p>✓ Investigated the ice shell</p>
+<p>✓ Explored the simulated ocean</p>
+<p>✓ Studied the ocean floor</p>
+</div>
+<button class="btn" onclick="restart()">RESTART EXPEDITION ↻</button>
+</section>
+</main>
+
+<footer>
+MISSION EUROPA // AN EDUCATIONAL SPACE EXPLORATION EXPERIENCE<br>
+Cryobot and Hydrobot are fictional proposed mission concepts.<br>
+The simulation does not represent an actual exploration of Europa's ocean.
+</footer>
+
+<script>
+function showPage(id){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.getElementById("topStatus").textContent=id.toUpperCase().replace("EXPLORE","EXPLORATION");
+window.scrollTo(0,0);
+}
+
+let travelStep=0;
+const travelStages=[
+["SPACECRAFT IN TRANSIT","The spacecraft has departed Earth and is traveling through deep space.","SPACECRAFT DEPARTING EARTH..."],
+["JUPITER IN VIEW","Jupiter appears in the distance. Europa is one of the moons orbiting the giant planet.","APPROACHING THE JUPITER SYSTEM..."],
+["EUROPA APPROACH","Your spacecraft is approaching Europa. Prepare the landing equipment.","EUROPA IS GETTING CLOSER..."]
+];
+
+function advanceTravel(){
+if(travelStep<travelStages.length){
+document.getElementById("travelTitle").textContent=travelStages[travelStep][0];
+document.getElementById("travelText").textContent=travelStages[travelStep][1];
+document.getElementById("travelCaption").textContent=travelStages[travelStep][2];
+document.getElementById("travelProgress").style.width=((travelStep+1)/3*100)+"%";
+travelStep++;
+if(travelStep===3){
+document.getElementById("travelButton").textContent="ARRIVE AT EUROPA →";
+}
+}else{
+travelStep=0;
+showPage("arrival");
+}
+}
+
+let landing="";
+function land(place){
+landing=place;
+document.getElementById("landingFeedback").className="feedback good";
+document.getElementById("landingFeedback").textContent=
+"LANDING CONFIRMED: "+place+". Your spacecraft is ready to begin exploration.";
+document.getElementById("enterLayers").style.display="inline-block";
+document.getElementById("landingChoices").style.display="none";
+}
+
+const layers=[
+{
+name:"EUROPA'S SURFACE",
+title:"THE FROZEN SURFACE",
+visual:"🧊",
+type:"surface",
+visualText:"A frozen landscape covered in cracks, ridges, and ancient-looking ice.",
+description:"Your spacecraft has landed. The surface is the first environment your team must investigate.",
+robot:"The surface team uses cameras and sensors to examine the ice before deploying the Cryobot.",
+question:"What is Europa's outer surface mainly made of?",
+answers:["Rock and sand","Water ice","Liquid metal"],
+correct:1,
+explanation:"Correct! Europa's surface is covered in water ice. Its cracks and ridges are important features for scientists to study."
+},
+{
+name:"UPPER ICE LAYER",
+title:"ENTERING THE UPPER ICE",
+visual:"❄️",
+type:"ice1",
+visualText:"The Cryobot begins moving downward through the frozen shell.",
+description:"Your Cryobot has entered the upper ice. This region helps scientists understand the structure of Europa's frozen exterior.",
+robot:"The Cryobot records temperature and studies the structure of the ice as it descends.",
+question:"Which instrument would help the Cryobot measure temperature?",
+answers:["Thermometer or temperature sensor","Telescope","Microphone"],
+correct:0,
+explanation:"Correct! A temperature sensor can record how temperature changes as the robot moves through the ice."
+},
+{
+name:"DEEP ICE LAYER",
+title:"DESCENDING INTO DEEP ICE",
+visual:"🤖",
+type:"ice2",
+visualText:"The surroundings grow darker as the Cryobot travels deeper.",
+description:"Your robot is now deeper inside the ice shell. The pressure, temperature, and structure of the environment are important to monitor.",
+robot:"The engineering team checks the Cryobot's systems while the science officer studies measurements from the ice.",
+question:"Why does the Cryobot need to monitor its systems during its descent?",
+answers:["To change the color of the ice","To make the journey shorter automatically","To make sure its equipment continues working"],
+correct:2,
+explanation:"Correct! A robot must monitor its equipment so it can continue collecting information and communicate important data."
+},
+{
+name:"HIDDEN OCEAN",
+title:"ENTERING THE HIDDEN OCEAN",
+visual:"🌊",
+type:"ocean",
+visualText:"The Cryobot reaches the possible ocean. The Hydrobot prepares to explore the dark underwater environment.",
+description:"You have reached the most exciting part of the mission: Europa's possible subsurface ocean. Scientists believe this ocean may contain liquid salty water.",
+robot:"The Hydrobot explores underwater, maps its surroundings, and collects simulated water samples.",
+question:"Why is Europa's hidden ocean interesting to scientists?",
+answers:["It may contain conditions that could support life","It is made entirely of ice","It is hotter than the Sun"],
+correct:0,
+explanation:"Correct! Liquid water and possible chemical energy make Europa an interesting place to study. Scientists have not discovered life there."
+},
+{
+name:"OCEAN FLOOR",
+title:"INVESTIGATING THE OCEAN FLOOR",
+visual:"🔬",
+type:"floor",
+visualText:"The Hydrobot investigates the rocky seafloor and searches for chemical clues.",
+description:"Your Hydrobot has reached the simulated ocean floor. The team studies the environment and checks its chemical readings.",
+robot:"The Hydrobot maps the seafloor and collects a simulated sample for scientific analysis.",
+question:"What should scientists do before claiming they found evidence of life?",
+answers:["Assume every unusual reading means life","Carefully test and verify the evidence","Stop collecting data"],
+correct:1,
+explanation:"Correct! Scientists must carefully test and verify possible evidence. An unusual chemical reading does not automatically mean life exists."
+}
+];
+
+let currentLayer=0;
+let points=0;
+let layerUnlocked=false;
+
+function startLayers(){
+currentLayer=0;
+points=0;
+showPage("explore");
+renderLayer();
+}
+
+function renderLayer(){
+const l=layers[currentLayer];
+layerUnlocked=false;
+
+document.getElementById("layerHeading").textContent="EUROPA: EXPLORATION ZONE "+(currentLayer+1);
+document.getElementById("layerIntro").textContent="Your expedition is moving deeper into Europa. Complete this zone's science checkpoint to continue.";
+document.getElementById("score").textContent=points;
+document.getElementById("layerNumber").textContent="ZONE 0"+(currentLayer+1);
+document.getElementById("layerName").textContent=l.name;
+document.getElementById("layerTitle").textContent=l.title;
+document.getElementById("layerIcon").textContent=l.visual;
+document.getElementById("layerVisualText").textContent=l.visualText;
+document.getElementById("layerDescription").textContent=l.description;
+document.getElementById("robotMission").textContent=l.robot;
+document.getElementById("layerScene").className="layer-scene "+l.type;
+document.getElementById("questionText").textContent=l.question;
+document.getElementById("answerFeedback").className="feedback";
+document.getElementById("answerFeedback").textContent="";
+document.getElementById("unlockButton").style.display="none";
+
+document.getElementById("layerProgress").style.width=((currentLayer+1)/5*100)+"%";
+
+for(let i=0;i<5;i++){
+let map=document.getElementById("map"+i);
+map.classList.remove("current","done");
+if(i<currentLayer)map.classList.add("done");
+if(i===currentLayer)map.classList.add("current");
+}
+
+let choices=document.getElementById("answerChoices");
+choices.innerHTML="";
+
+l.answers.forEach((answer,index)=>{
+let b=document.createElement("button");
+b.className="answer";
+b.textContent=String.fromCharCode(65+index)+". "+answer;
+b.onclick=()=>checkAnswer(index,b);
+choices.appendChild(b);
+});
+}
+
+function checkAnswer(index,button){
+if(layerUnlocked)return;
+const l=layers[currentLayer];
+const feedback=document.getElementById("answerFeedback");
+const buttons=document.querySelectorAll("#answerChoices button");
+
+if(index===l.correct){
+layerUnlocked=true;
+points+=100;
+document.getElementById("score").textContent=points;
+button.classList.add("correct");
+buttons.forEach(b=>b.disabled=true);
+feedback.className="feedback good";
+feedback.textContent=l.explanation+" You earned 100 research points!";
+document.getElementById("unlockButton").style.display="inline-block";
+if(currentLayer===4){
+document.getElementById("unlockButton").textContent="COMPLETE YOUR MISSION →";
+}
+}else{
+button.classList.add("wrong");
+feedback.className="feedback bad";
+feedback.textContent="Not quite! Review the information in this zone and try again.";
+}
+}
+
+function nextLayer(){
+if(!layerUnlocked)return;
+if(currentLayer<4){
+currentLayer++;
+renderLayer();
+window.scrollTo(0,0);
+}else{
+document.getElementById("finalScore").textContent=points;
+showPage("complete");
+}
+}
+
+function restart(){
+travelStep=0;
+points=0;
+currentLayer=0;
+landing="";
+document.getElementById("travelButton").textContent="CONTINUE JOURNEY →";
+document.getElementById("travelProgress").style.width="0%";
+document.getElementById("landingChoices").style.display="block";
+document.getElementById("landingFeedback").className="feedback";
+document.getElementById("enterLayers").style.display="none";
+showPage("home");
+}
+</script>
+
+</body>
+</html>
